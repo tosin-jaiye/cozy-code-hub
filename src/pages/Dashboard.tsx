@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Heart, Footprints, Droplets, Moon, Activity, Wind,
-  Users, Utensils, BookOpen, Headphones, Zap, Settings, LogOut, Sun, MoonIcon, ChevronDown
+  Users, Utensils, BookOpen, Headphones, Zap, Settings,
+  LogOut, Sun, MoonIcon, Home, BarChart3, User, Bell,
+  Calendar, ChevronDown, Dumbbell
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +16,8 @@ import BodyModel from "@/components/dashboard/BodyModel";
 import HealthStatCard from "@/components/dashboard/HealthStatCard";
 import StepsChart from "@/components/dashboard/StepsChart";
 import SleepChart from "@/components/dashboard/SleepChart";
+import HydrationChart from "@/components/dashboard/HydrationChart";
+import CheckupProgress from "@/components/dashboard/CheckupProgress";
 
 const quotes = [
   "The greatest wealth is health. — Virgil",
@@ -33,11 +37,23 @@ const podcasts = [
   { name: "Wellness Daily", host: "Team H2L", ep: "Ep. 301 — Hydration Myths" },
 ];
 
+const sidebarItems = [
+  { icon: Home, label: "Dashboard", active: true },
+  { icon: Activity, label: "Health" },
+  { icon: Heart, label: "Vitals" },
+  { icon: Users, label: "Social" },
+  { icon: Utensils, label: "Meals" },
+  { icon: BookOpen, label: "Education" },
+  { icon: Headphones, label: "Podcasts" },
+  { icon: Zap, label: "Activity" },
+  { icon: Settings, label: "Settings" },
+];
+
 const Dashboard = () => {
   const [darkMode, setDarkMode] = useState(true);
   const [age, setAge] = useState(28);
   const [height, setHeight] = useState(170);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
   const navigate = useNavigate();
 
   const toggleTheme = () => {
@@ -48,253 +64,293 @@ const Dashboard = () => {
   const bodyScale = age < 12 ? 0.7 : age < 18 ? 0.85 : 1;
   const isKid = age < 12;
 
+  const today = new Date();
+  const dateStr = today.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Top bar */}
-      <header className="sticky top-0 z-50 glass h-14 flex items-center justify-between px-4">
-        <div className="flex items-center gap-3">
-          <button className="lg:hidden text-muted-foreground" onClick={() => setSidebarOpen(!sidebarOpen)}>
-            <ChevronDown size={20} className={`transition-transform ${sidebarOpen ? "rotate-180" : ""}`} />
-          </button>
-          <Logo size="sm" />
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={toggleTheme}>
-            {darkMode ? <Sun size={16} /> : <MoonIcon size={16} />}
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => navigate("/")}>
-            <LogOut size={16} />
-          </Button>
-        </div>
-      </header>
-
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className={`${sidebarOpen ? "block" : "hidden"} lg:block w-56 shrink-0 border-r border-border p-4 space-y-1 min-h-[calc(100vh-3.5rem)]`}>
-          {[
-            { icon: Activity, label: "Overview", active: true },
-            { icon: Users, label: "Social" },
-            { icon: Utensils, label: "Meals" },
-            { icon: BookOpen, label: "Education" },
-            { icon: Headphones, label: "Podcasts" },
-            { icon: Zap, label: "Activity" },
-            { icon: Settings, label: "Settings" },
-          ].map((item) => (
-            <button
-              key={item.label}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                item.active
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-              }`}
-            >
-              <item.icon size={16} />
-              {item.label}
-            </button>
-          ))}
-        </aside>
-
-        {/* Main content */}
-        <main className="flex-1 p-4 lg:p-6 space-y-6 overflow-x-hidden">
-          {/* Greeting */}
-          <div>
-            <h1 className="font-display text-2xl font-bold">
-              Good Morning{isKid ? ", Champ" : ""} 👋
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {quotes[Math.floor(Math.random() * quotes.length)]}
-            </p>
+    <div className="min-h-screen bg-background flex">
+      {/* Icon Sidebar */}
+      <aside className="hidden md:flex flex-col items-center w-16 border-r border-border bg-card py-4 gap-1 shrink-0">
+        <div className="mb-4">
+          <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Heart size={18} className="text-primary" />
           </div>
+        </div>
+        {sidebarItems.map((item) => (
+          <button
+            key={item.label}
+            title={item.label}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+              item.active
+                ? "bg-primary text-primary-foreground glow-green-sm"
+                : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+            }`}
+          >
+            <item.icon size={18} />
+          </button>
+        ))}
+        <div className="mt-auto flex flex-col gap-1">
+          <button
+            title="Toggle theme"
+            onClick={toggleTheme}
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+          >
+            {darkMode ? <Sun size={18} /> : <MoonIcon size={18} />}
+          </button>
+          <button
+            title="Log out"
+            onClick={() => navigate("/")}
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
+      </aside>
 
-          {/* Age & Height inputs */}
-          <Card className="glass">
-            <CardContent className="p-4">
-              <div className="flex flex-wrap gap-4">
-                <div className="space-y-1">
-                  <Label className="text-xs">Age</Label>
-                  <Input
-                    type="number"
-                    value={age}
-                    onChange={(e) => setAge(Number(e.target.value))}
-                    className="w-24 h-8 text-sm"
-                    min={1}
-                    max={120}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">Height (cm)</Label>
-                  <Input
-                    type="number"
-                    value={height}
-                    onChange={(e) => setHeight(Number(e.target.value))}
-                    className="w-24 h-8 text-sm"
-                    min={50}
-                    max={250}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">Gender</Label>
-                  <Select defaultValue="male">
-                    <SelectTrigger className="w-28 h-8 text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      {/* Mobile bottom nav */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-border flex justify-around py-2">
+        {sidebarItems.slice(0, 5).map((item) => (
+          <button
+            key={item.label}
+            className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] ${
+              item.active ? "text-primary" : "text-muted-foreground"
+            }`}
+          >
+            <item.icon size={18} />
+            {item.label}
+          </button>
+        ))}
+      </div>
 
-          {/* Body model + Health stats */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-1">
-              <Card className="glass">
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+        {/* Top bar */}
+        <header className="sticky top-0 z-40 glass h-14 flex items-center justify-between px-4 lg:px-6 border-b border-border">
+          <div>
+            <p className="text-[10px] text-muted-foreground leading-none">Health and Wellness</p>
+            <h1 className="font-display text-lg font-bold leading-tight">Dashboard</h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <button className="relative text-muted-foreground hover:text-foreground">
+              <Bell size={18} />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-primary" />
+            </button>
+            <div className="flex items-center gap-2 px-2 py-1 rounded-lg bg-secondary/50 text-xs">
+              <Calendar size={14} className="text-muted-foreground" />
+              <span className="text-muted-foreground">{dateStr}</span>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary">
+              U
+            </div>
+          </div>
+        </header>
+
+        {/* Content */}
+        <main className="flex-1 p-4 lg:p-6 space-y-4 pb-20 md:pb-6">
+
+          {/* Row 1: Diagnosis + Stats + Steps */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Diagnosis History (Body Model) */}
+            <div className="lg:col-span-4">
+              <Card className="glass h-full">
                 <CardHeader className="pb-2">
-                  <CardTitle className="font-display text-base">Body Map</CardTitle>
+                  <CardTitle className="font-display text-sm">Diagnosis History</CardTitle>
                 </CardHeader>
-                <CardContent className="flex justify-center py-4">
+                <CardContent className="flex flex-col items-center">
+                  {/* Age/Height controls */}
+                  <div className="flex gap-3 mb-3 w-full">
+                    <div className="flex-1 space-y-1">
+                      <Label className="text-[10px] text-muted-foreground">Age</Label>
+                      <Input
+                        type="number"
+                        value={age}
+                        onChange={(e) => setAge(Number(e.target.value))}
+                        className="h-7 text-xs"
+                        min={1} max={120}
+                      />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <Label className="text-[10px] text-muted-foreground">Height</Label>
+                      <Input
+                        type="number"
+                        value={height}
+                        onChange={(e) => setHeight(Number(e.target.value))}
+                        className="h-7 text-xs"
+                        min={50} max={250}
+                      />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <Label className="text-[10px] text-muted-foreground">Gender</Label>
+                      <Select defaultValue="male">
+                        <SelectTrigger className="h-7 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="male">Male</SelectItem>
+                          <SelectItem value="female">Female</SelectItem>
+                          <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                   <BodyModel scale={bodyScale} />
                 </CardContent>
               </Card>
             </div>
-            <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <HealthStatCard icon={<Activity size={16} />} label="BMI" value="22.4" unit="kg/m²" trend="-0.3" />
-              <HealthStatCard icon={<Footprints size={16} />} label="Steps Today" value="8,432" trend="+1,200" />
-              <HealthStatCard icon={<Heart size={16} />} label="Heart Rate" value="72" unit="bpm" trend="+2" />
-              <HealthStatCard icon={<Wind size={16} />} label="Oxygen" value="98" unit="%" trend="+1" />
-              <HealthStatCard icon={<Droplets size={16} />} label="Hydration" value="2.1" unit="L" trend="-0.3" />
-              <HealthStatCard icon={<Moon size={16} />} label="Sleep" value="7.5" unit="hrs" trend="+0.5" />
+
+            {/* Right side: stat cards + steps chart */}
+            <div className="lg:col-span-8 space-y-4">
+              {/* Stat cards row */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <HealthStatCard icon={<Wind size={16} />} label="Oxygen" value="95.6" unit="%" trend="-0.3% from last week" />
+                <HealthStatCard icon={<Heart size={16} />} label="Heart Rate" value="89" unit="bpm" trend="+5% from last week" />
+                <HealthStatCard icon={<Dumbbell size={16} />} label="Workout Freq." value="5" unit="/week" trend="-1 from last week" />
+                <HealthStatCard icon={<Activity size={16} />} label="BMI" value="22.4" unit="kg/m²" trend="-0.3 this month" />
+              </div>
+
+              {/* Daily Steps Chart */}
+              <StepsChart />
             </div>
           </div>
 
-          {/* Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <StepsChart />
+          {/* Row 2: Checkup + Hydration + Sleep */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <CheckupProgress />
+            <HydrationChart />
             <SleepChart />
           </div>
 
-          {/* Social */}
+          {/* Row 3: Social */}
           <Card className="glass">
             <CardHeader className="pb-2">
-              <CardTitle className="font-display text-base flex items-center gap-2">
-                <Users size={16} className="text-primary" /> Social — Friends & Family
+              <CardTitle className="font-display text-sm flex items-center gap-2">
+                <Users size={14} className="text-primary" /> Social — Friends & Family
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2">
                 {["Mom", "Dad", "Alex", "Jamie", "Dr. Smith"].map((name) => (
-                  <div key={name} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary/50 hover:bg-primary/10 cursor-pointer transition-colors">
-                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary">
+                  <div key={name} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary/50 hover:bg-primary/10 cursor-pointer transition-colors">
+                    <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary">
                       {name[0]}
                     </div>
-                    <span className="text-sm">{name}</span>
+                    <span className="text-xs">{name}</span>
                   </div>
                 ))}
-                <button className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors">
+                <button className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-dashed border-border text-xs text-muted-foreground hover:border-primary hover:text-primary transition-colors">
                   + Add
                 </button>
               </div>
             </CardContent>
           </Card>
 
-          {/* Meals */}
-          <Card className="glass">
-            <CardHeader className="pb-2">
-              <CardTitle className="font-display text-base flex items-center gap-2">
-                <Utensils size={16} className="text-primary" /> Meal Suggestions
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {meals.map((m) => (
-                  <div key={m.name} className="p-3 rounded-lg bg-secondary/30 hover:bg-primary/5 transition-colors cursor-pointer">
-                    <h4 className="font-medium text-sm mb-1">{m.name}</h4>
-                    <p className="text-xs text-muted-foreground">{m.cal} cal · {m.time}</p>
-                    <div className="flex gap-1 mt-2">
-                      {m.tags.map((t) => (
-                        <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">{t}</span>
-                      ))}
+          {/* Row 4: Meals + Health Tips */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="glass">
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-sm flex items-center gap-2">
+                  <Utensils size={14} className="text-primary" /> Meal Suggestions
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {meals.map((m) => (
+                    <div key={m.name} className="flex items-center justify-between p-2.5 rounded-lg bg-secondary/30 hover:bg-primary/5 transition-colors cursor-pointer">
+                      <div>
+                        <h4 className="font-medium text-xs">{m.name}</h4>
+                        <p className="text-[10px] text-muted-foreground">{m.cal} cal · {m.time}</p>
+                      </div>
+                      <div className="flex gap-1">
+                        {m.tags.map((t) => (
+                          <span key={t} className="text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">{t}</span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
-          {/* Education */}
-          <Card className="glass">
-            <CardHeader className="pb-2">
-              <CardTitle className="font-display text-base flex items-center gap-2">
-                <BookOpen size={16} className="text-primary" /> Health Tips
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  { title: "Stay Hydrated", tip: "Drink at least 8 glasses of water daily. Your body is 60% water!" },
-                  { title: "Move Every Hour", tip: "Take a 5-minute walk every hour to boost circulation and focus." },
-                  { title: "Sleep Routine", tip: "Go to bed at the same time daily. Consistency improves sleep quality." },
-                  { title: "Mindful Eating", tip: "Chew slowly and savor your food. It aids digestion and prevents overeating." },
-                ].map((t) => (
-                  <div key={t.title} className="p-3 rounded-lg bg-secondary/30">
-                    <h4 className="font-medium text-sm text-primary mb-1">{t.title}</h4>
-                    <p className="text-xs text-muted-foreground">{t.tip}</p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Podcasts */}
-          <Card className="glass">
-            <CardHeader className="pb-2">
-              <CardTitle className="font-display text-base flex items-center gap-2">
-                <Headphones size={16} className="text-primary" /> Wellness Podcasts
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {podcasts.map((p) => (
-                  <div key={p.name} className="flex items-center justify-between p-3 rounded-lg bg-secondary/30">
-                    <div>
-                      <h4 className="font-medium text-sm">{p.name}</h4>
-                      <p className="text-xs text-muted-foreground">{p.host} · {p.ep}</p>
+            <Card className="glass">
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-sm flex items-center gap-2">
+                  <BookOpen size={14} className="text-primary" /> Health Tips
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {[
+                    { title: "Stay Hydrated", tip: "Drink at least 8 glasses of water daily." },
+                    { title: "Move Every Hour", tip: "Take a 5-minute walk to boost circulation." },
+                    { title: "Sleep Routine", tip: "Consistent bedtime improves sleep quality." },
+                    { title: "Mindful Eating", tip: "Chew slowly to aid digestion." },
+                  ].map((t) => (
+                    <div key={t.title} className="p-2.5 rounded-lg bg-secondary/30">
+                      <h4 className="font-medium text-xs text-primary">{t.title}</h4>
+                      <p className="text-[10px] text-muted-foreground">{t.tip}</p>
                     </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" className="h-7 text-xs">Spotify</Button>
-                      <Button variant="outline" size="sm" className="h-7 text-xs">Apple</Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-          {/* Activity Tracker */}
-          <Card className="glass">
-            <CardHeader className="pb-2">
-              <CardTitle className="font-display text-base flex items-center gap-2">
-                <Zap size={16} className="text-primary" /> Activity Tracker
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { label: "Distance", value: "5.2 km" },
-                  { label: "Avg Speed", value: "8.4 km/h" },
-                  { label: "Calories", value: "342 kcal" },
-                  { label: "Active Min", value: "48 min" },
-                ].map((s) => (
-                  <div key={s.label} className="text-center p-3 rounded-lg bg-secondary/30">
-                    <div className="text-lg font-display font-bold text-primary">{s.value}</div>
-                    <div className="text-xs text-muted-foreground mt-1">{s.label}</div>
-                  </div>
-                ))}
-              </div>
+          {/* Row 5: Podcasts + Activity */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="glass">
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-sm flex items-center gap-2">
+                  <Headphones size={14} className="text-primary" /> Wellness Podcasts
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {podcasts.map((p) => (
+                    <div key={p.name} className="flex items-center justify-between p-2.5 rounded-lg bg-secondary/30">
+                      <div>
+                        <h4 className="font-medium text-xs">{p.name}</h4>
+                        <p className="text-[10px] text-muted-foreground">{p.host} · {p.ep}</p>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <Button variant="outline" size="sm" className="h-6 text-[10px] px-2">Spotify</Button>
+                        <Button variant="outline" size="sm" className="h-6 text-[10px] px-2">Apple</Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="glass">
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-sm flex items-center gap-2">
+                  <Zap size={14} className="text-primary" /> Activity Tracker
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: "Distance", value: "5.2 km" },
+                    { label: "Avg Speed", value: "8.4 km/h" },
+                    { label: "Calories", value: "342 kcal" },
+                    { label: "Active Min", value: "48 min" },
+                  ].map((s) => (
+                    <div key={s.label} className="text-center p-3 rounded-lg bg-secondary/30">
+                      <div className="text-sm font-display font-bold text-primary">{s.value}</div>
+                      <div className="text-[10px] text-muted-foreground mt-0.5">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Motivation */}
+          <Card className="glass border-primary/20">
+            <CardContent className="p-4 text-center">
+              <p className="text-xs italic text-muted-foreground">
+                "{quotes[Math.floor(Math.random() * quotes.length)]}"
+              </p>
             </CardContent>
           </Card>
         </main>
