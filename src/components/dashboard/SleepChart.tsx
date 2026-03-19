@@ -1,55 +1,75 @@
-import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const data = [
-  { time: "10pm", deep: 0, light: 30, rem: 0 },
-  { time: "11pm", deep: 40, light: 20, rem: 10 },
-  { time: "12am", deep: 70, light: 10, rem: 20 },
-  { time: "1am", deep: 80, light: 5, rem: 30 },
-  { time: "2am", deep: 60, light: 20, rem: 40 },
-  { time: "3am", deep: 50, light: 30, rem: 50 },
-  { time: "4am", deep: 70, light: 15, rem: 30 },
-  { time: "5am", deep: 40, light: 25, rem: 20 },
-  { time: "6am", deep: 20, light: 40, rem: 10 },
+  { month: "Jan", y2023: 7.2, y2024: 6.8 },
+  { month: "Mar", y2023: 6.5, y2024: 7.1 },
+  { month: "May", y2023: 7.8, y2024: 7.5 },
+  { month: "Jul", y2023: 6.9, y2024: 8.1 },
+  { month: "Sep", y2023: 7.4, y2024: 7.8 },
 ];
 
 const SleepChart = () => (
   <Card className="glass">
     <CardHeader className="pb-2">
       <div className="flex items-center justify-between">
-        <CardTitle className="font-display text-base">Sleep Tracking</CardTitle>
-        <span className="text-xs text-muted-foreground">7h 32m total</span>
+        <CardTitle className="font-display text-sm">Sleep Period Tracking</CardTitle>
+        <span className="text-[10px] text-muted-foreground">Yearly</span>
       </div>
     </CardHeader>
     <CardContent>
-      <ResponsiveContainer width="100%" height={180}>
-        <AreaChart data={data}>
-          <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-          <YAxis hide />
+      <div className="flex gap-4 mb-2">
+        <div>
+          <p className="text-[9px] text-muted-foreground">Average sleep</p>
+          <p className="text-sm font-display font-bold">9 <span className="text-[10px] font-normal text-muted-foreground">hours</span></p>
+        </div>
+        <div>
+          <p className="text-[9px] text-muted-foreground">Deep sleep</p>
+          <p className="text-sm font-display font-bold">1.2 <span className="text-[10px] font-normal text-muted-foreground">hours</span></p>
+        </div>
+      </div>
+      <ResponsiveContainer width="100%" height={120}>
+        <LineChart data={data}>
+          <XAxis
+            dataKey="month"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
+          />
+          <YAxis hide domain={[5, 10]} />
           <Tooltip
             contentStyle={{
               background: "hsl(var(--card))",
               border: "1px solid hsl(var(--border))",
               borderRadius: "8px",
-              fontSize: 12,
+              fontSize: 10,
             }}
           />
-          <Area type="monotone" dataKey="deep" stackId="1" stroke="hsl(142, 69%, 38%)" fill="hsl(142, 69%, 38%)" fillOpacity={0.6} />
-          <Area type="monotone" dataKey="rem" stackId="1" stroke="hsl(142, 69%, 58%)" fill="hsl(142, 69%, 58%)" fillOpacity={0.4} />
-          <Area type="monotone" dataKey="light" stackId="1" stroke="hsl(142, 40%, 70%)" fill="hsl(142, 40%, 70%)" fillOpacity={0.2} />
-        </AreaChart>
+          <Line
+            type="monotone"
+            dataKey="y2023"
+            stroke="hsl(var(--muted-foreground))"
+            strokeWidth={2}
+            dot={false}
+            name="2023"
+          />
+          <Line
+            type="monotone"
+            dataKey="y2024"
+            stroke="hsl(var(--primary))"
+            strokeWidth={2}
+            dot={false}
+            name="2024"
+          />
+        </LineChart>
       </ResponsiveContainer>
-      <div className="flex gap-4 mt-2 justify-center">
-        {[
-          { label: "Deep", color: "bg-[hsl(142,69%,38%)]" },
-          { label: "REM", color: "bg-primary" },
-          { label: "Light", color: "bg-[hsl(142,40%,70%)]" },
-        ].map((l) => (
-          <div key={l.label} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <div className={`w-2 h-2 rounded-full ${l.color}`} />
-            {l.label}
-          </div>
-        ))}
+      <div className="flex gap-4 mt-1 justify-center">
+        <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
+          <div className="w-3 h-0.5 rounded bg-muted-foreground" /> 2023
+        </div>
+        <div className="flex items-center gap-1 text-[9px] text-primary">
+          <div className="w-3 h-0.5 rounded bg-primary" /> 2024
+        </div>
       </div>
     </CardContent>
   </Card>
